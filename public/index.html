@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Reddit Access Check</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div class="eyebrow"><span class="pulse"></span> Local diagnostic</div>
+        <h1>Reddit<br /><em>Access Check</em></h1>
+        <p>Verify OAuth, scopes, identity, subscriptions, and feed access before building Frontier Feed.</p>
+      </header>
+
+      <section class="card setup-card">
+        <div class="section-heading">
+          <div><span class="step">01</span><h2>Client setup</h2></div>
+          <span id="configBadge" class="badge">Not configured</span>
+        </div>
+        <p class="hint">Create a Reddit <strong>web app</strong>. Its redirect URI must match this value exactly. Credentials remain in this server process and are never written to disk.</p>
+        <form id="configForm">
+          <div class="field-grid">
+            <label>Client ID<input id="clientId" autocomplete="off" placeholder="Your Reddit client ID" required /></label>
+            <label>Client secret<input id="clientSecret" type="password" autocomplete="off" placeholder="Stored only in memory" required /></label>
+          </div>
+          <label>Redirect URI<input id="redirectUri" type="url" required /></label>
+          <label>User-Agent<input id="userAgent" required /><small>Format: platform:app-id:version (by /u/username)</small></label>
+          <div class="actions">
+            <button class="button secondary" type="submit">Save configuration</button>
+            <button class="button primary" id="connectButton" type="button" disabled>Connect Reddit <span>↗</span></button>
+            <button class="button ghost" id="disconnectButton" type="button" hidden>Disconnect</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><span class="step">02</span><h2>OAuth handshake</h2></div>
+          <span id="oauthBadge" class="badge">Waiting</span>
+        </div>
+        <div class="scope-row">
+          <span>Requested scopes</span>
+          <div id="scopes"></div>
+        </div>
+        <div id="oauthMessage" class="message muted">Configure the client, then authorize this read-only tester.</div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><span class="step">03</span><h2>API probes</h2></div>
+          <span id="testSummary" class="badge">0 / 4 passed</span>
+        </div>
+        <p class="hint">Each probe uses <code>oauth.reddit.com</code>. A token can succeed while individual endpoints are still denied.</p>
+        <div class="test-grid">
+          <article class="test" data-test="identity">
+            <div><span class="test-icon">ID</span><div><h3>Identity</h3><p><code>GET /api/v1/me</code></p></div></div>
+            <button disabled>Run test</button>
+          </article>
+          <article class="test" data-test="subscriptions">
+            <div><span class="test-icon">MY</span><div><h3>Subscriptions</h3><p><code>GET /subreddits/mine/subscriber</code></p></div></div>
+            <button disabled>Run test</button>
+          </article>
+          <article class="test" data-test="home">
+            <div><span class="test-icon">FF</span><div><h3>Account feed</h3><p><code>GET /best</code></p></div></div>
+            <button disabled>Run test</button>
+          </article>
+          <article class="test" data-test="subreddit">
+            <div><span class="test-icon">r/</span><div><h3>Community feed</h3><p><code>GET /r/{name}/hot</code></p></div></div>
+            <div class="inline-control"><input id="subreddit" value="redditdev" aria-label="Subreddit name" /><button disabled>Run test</button></div>
+          </article>
+        </div>
+        <button id="runAll" class="button primary full" disabled>Run all probes</button>
+      </section>
+
+      <section class="card console-card">
+        <div class="section-heading">
+          <div><span class="step">04</span><h2>Diagnostic log</h2></div>
+          <button id="clearLog" class="text-button">Clear</button>
+        </div>
+        <div id="log" class="log"><div class="empty-log">Probe results will appear here.</div></div>
+      </section>
+
+      <footer>
+        <span>Read-only by design · No scraping fallback</span>
+        <a href="https://support.reddithelp.com/hc/en-us/articles/16160319875092-Reddit-Data-API-Wiki" target="_blank" rel="noreferrer">Reddit Data API guidance ↗</a>
+      </footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
